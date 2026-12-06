@@ -2,7 +2,7 @@
 
 适用于本仓库（DeepSeek Harness bundle）内的修改。先理解用户当前请求和本工作副本的实际状态；本文件提供导航与协作约定，不能代替当前源码、配置、用户 profile 或用户的明确要求。
 
-开工或恢复任务时先读 `$zsl-common-skills`，提交前重新核对其中的“每次提交的底线”。仓库必备文档为根目录的 `AGENTS.md`、`README.md` 和仓库级变更记录 `Docs/CHANGELOG.md`。中文首页 `README.zh.md` 与英文首页同步维护。
+仅在用户点名 `$zsl-common-skills`，或当前任务确实需要仓库修改、文档维护、提交、发布等流程时，才查阅对应章节。普通聊天、只读问答和恢复对话本身无需加载技能。仓库必备文档为根目录的 `AGENTS.md`、`README.md` 和仓库级变更记录 `Docs/CHANGELOG.md`。中文首页 `README.zh.md` 与英文首页同步维护。
 
 ## 阅读顺序与边界
 
@@ -18,7 +18,7 @@
 
 ## README 写作约定
 
-修改任一首页前，重读 `$zsl-common-skills` 的“写作和审阅 README”。首页面向首次用 DeepSeek Harness 连接 Unreal Editor 的用户。先写市场安装、启动目标编辑器的 MCP 服务、通过 Harness 读取当前关卡名的步骤与可观察结果，再给 GitHub 和本地开发安装入口。
+修改任一首页需要写作约定时，查阅 `$zsl-common-skills` 的“写作和审阅 README”。首页面向首次用 DeepSeek Harness 连接 Unreal Editor 的用户。先写市场安装、启动目标编辑器的 MCP 服务、通过 Harness 读取当前关卡名的步骤与可观察结果，再给 GitHub 和本地开发安装入口。
 
 按 `package.json`、`cordis.patch.yml` 与 `skills/unreal-mcp/references/setup.md` 核对宿主版本、安装入口和控制台命令。维护者与反馈渠道以 `package.json` 的 `author`、`bugs.url` 为准。提交前逐一打开变动的相对链接，对照两个语言版本的步骤、预期结果和验证范围。
 
