@@ -60,33 +60,27 @@ Decorate the class with `@agent_skill` and inherit from `unreal.AgentSkill`. The
 
 ```python
 import unreal
-
 from toolset_registry.agent_skill import agent_skill
 
-_INSTRUCTIONS = (
-    'Do X before Y, because Z.\n'
-    'Always verify the result after performing the operation.\n'
-)
-
 @agent_skill
-class MySkill(unreal.AgentSkill):
-    """Provides guidance on doing X in Unreal Engine.
-    Apply this skill whenever the user wants to accomplish X."""
+class ReportBuildSkill(unreal.AgentSkill):
+    """Use before reporting whether a workflow applies to the active editor."""
 
-    instructions = _INSTRUCTIONS
+    instructions = (
+        "Read the engine build from the connected editor. "
+        "Report the patch and changelist before choosing version-specific instructions."
+    )
 ```
 
 ### Registration
 
-Skills register themselves on import. Unless directed otherwise, place skill files in a `skills/` subfolder within the plugin's Python package, import each one explicitly in that subfolder's `__init__.py`, and ensure `init_unreal.py` imports the `skills` package.
+For the example above, save the class in `Content/Python/my_tools/report.py` and add `from my_tools import report` to `Content/Python/init_unreal.py`. Skills register themselves on import. Unless directed otherwise, place skill files in a `skills/` subfolder within the plugin's Python package, import each one explicitly in that subfolder's `__init__.py`, and ensure `init_unreal.py` imports the `skills` package.
 
 ### Reloading
 
-After editing a Python skill, reload the plugin's package before verifying. The editor won't pick up changes otherwise. Enable Remote Execution in **Edit → Project Settings → Plugins → Python → Enable Remote Execution**, then run:
+Reload the package in the intended editor after editing. A file on disk is only discovered once its module is imported. No toolset `Registration` entry is needed for an `@agent_skill` class. Inspect the advertised `AgentSkillToolset` schema, call `ListSkills`, then use the returned path with `GetSkills` and verify the updated instructions. If it is missing, trace the startup imports and check the editor log before changing settings.
 
-```bash
-python Engine/Plugins/Experimental/ToolsetRegistry/Content/Python/toolset_registry/tests/reload_remote.py your_plugin
-```
+For a callable operation use a [Python toolset](../create-toolset/SKILL.md#python-specifics). For user-authorized scripts see [Python with Unreal MCP](../unreal-mcp/references/python-agents.md).
 
 ## UAsset Skills
 

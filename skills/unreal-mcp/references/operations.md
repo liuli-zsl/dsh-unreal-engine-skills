@@ -36,7 +36,7 @@ If calls still fail, check the editor's MCP startup log, the configured endpoint
 
 ## Identify the editor
 
-Check which project the current session reaches before changing assets. On builds that provide `_meta["com.epicgames.unrealengine/instance"]` in `initialize` or `server/discover`, compare `projectDirectory` and `engineDirectory` with the intended workspace. If the session exposes `execute_python`, `import os; print(os.getpid())` reads its process ID for comparison with the endpoint's `processId`.
+Check which project the current session reaches before changing assets. On builds that provide `_meta["com.epicgames.unrealengine/instance"]` in `initialize` or `server/discover`, compare `projectDirectory` and `engineDirectory` with the intended workspace. If needed and authorized, follow [the editor Python instructions](python-agents.md). In the native 5.9 runner, put `import os` at the top and end with `os.getpid()` to compare the returned value with `processId`.
 
 On older builds, identify the process listening on the configured port and check its executable and project command line. After switching endpoints, confirm the project or a known level with a read-only tool through the same Harness connection.
 

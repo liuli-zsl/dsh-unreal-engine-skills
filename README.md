@@ -3,8 +3,11 @@
 English | [中文](README.zh.md)
 
 Connect DeepSeek Harness to Unreal Editor to read the open level and work with actors, assets and editor toolsets.
-Version **1.2.2** uses one Harness installation for UE 5.8 and 5.9. It includes an unofficial port of Epic's Claude Code skills and a version-aware lookup for engine workflows.
+Version **1.2.3** uses one Harness installation for UE 5.8 and 5.9. It includes an unofficial port of Epic's Claude Code skills and a version-aware lookup for engine workflows.
+
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [Epic's original plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin)
+
+[Run editor Python with AI agents](skills/unreal-mcp/references/python-agents.md). Check the engine version with a read-only script, then choose the matching toolset registration and test workflow.
 
 ## Install
 

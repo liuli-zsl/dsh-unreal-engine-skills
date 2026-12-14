@@ -2,6 +2,12 @@
 
 从 2026-10-15 文档建档起记录可核实的变更。更早版本的发布日期和改动历史未在本工作副本中核实，因此不补写历史条目。变更类型与验证范围均按实际执行内容记录，静态检查不能代替运行实测。
 
+## 1.2.3 — 2026-12-14
+
+- 补充[编辑器 Python 指南](../skills/unreal-mcp/references/python-agents.md)。说明 `read_me`、符号查询、`execute_python` 的代码块、末尾表达式、日志和脚本内的异步工具调用。UE 5.9.0 实例没有暴露 Epic 文档提到的 `grep_stubs`，按实际工具列表选择。
+- 更新 Python 工具集、Agent Skill 和测试示例。在 UE 5.8.4（CL 58902052）与 UE 5.9.0（CL 61469031）的临时空工程中验证注册和只读版本查询。记录 5.9.0 在无界面环境使用 `ToolCallTestCase` 时可能遇到的控制台变量错误。使用 `unittest.TestCase` 复测，两次 Commandlet 均以 0 退出。
+- 修正进程号读取示例。21 项单元测试通过，打包清单中的 22 个文件均与源码一致。Harness 0.2.2-rc.5 的加载器和技能注册表从本地链接加载四个技能，内置 MCP 客户端从 UE 5.9.0 读到 Python 工具参数。未操作桌面界面。
+
 ## 1.2.2 — 2026-12-14
 
 - 按 UE 5.9.0（CL 61469031）更新工作流，新增 AnimGenOffline、Kimodo 与 Mutable，更新 MeshTerrain 指引和 Canvas 1.1.0 来源说明。控件动画优先使用 `EditorToolset`，兼容早期的 `WidgetAnimationToolset`。保留旧构建的 3 份 Wasm 指南。系列清单共 81 项，`--engine` 逐项标出缺失文件。

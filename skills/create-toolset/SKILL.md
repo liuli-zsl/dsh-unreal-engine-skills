@@ -1,6 +1,6 @@
 ---
 name: create-toolset
-description: "Use this skill when authoring or extending an Unreal Engine toolset, a class of static, AI-callable functions registered with `ToolsetRegistry` and exposed through the unreal-mcp server. Trigger when the user wants to add, expose, or register a new tool method, create a new toolset, or extend an existing one such as `BlueprintTools`, `StaticMeshTools`, `ObjectTools`, `LevelTools`, or `MaterialTools`. Concrete triggers: 'add a tool to X', 'expose this via MCP', 'register a function so the agent can call it', 'wire this into the toolset registry', 'create a new toolset for Y', 'add a Python toolset', 'make this AI-callable'; adding a `static` method to a `*Tools.cpp/.h/.py` file; editing files under a `Toolsets/` folder; designing tool parameters, return types, or struct schemas for a toolset. SKIP for: invoking existing tools at runtime (use unreal-mcp instead), authoring an Agent Skill (use unreal-skill), generic refactors that happen to touch a toolset file but don't add or redesign a tool, or unrelated uses of the word 'toolset'."
+description: "Author or extend C++ or Python Unreal Engine toolsets registered with `ToolsetRegistry` and exposed through Unreal MCP. Trigger when the user wants to add, expose, or register a new tool method, create a new toolset, or extend an existing one such as `BlueprintTools`, `StaticMeshTools`, `ObjectTools`, `LevelTools`, or `MaterialTools`. Concrete triggers: 'add a tool to X', 'expose this via MCP', 'register a function so the agent can call it', 'wire this into the toolset registry', 'create a new toolset for Y', 'add a Python toolset', 'make this AI-callable'; adding a `static` method to a `*Tools.cpp/.h/.py` file; editing files under a `Toolsets/` folder; designing tool parameters, return types, or struct schemas for a toolset. SKIP for: invoking existing tools at runtime (use unreal-mcp instead), authoring an Agent Skill (use unreal-skill), generic refactors that happen to touch a toolset file but don't add or redesign a tool, or unrelated uses of the word 'toolset'."
 ---
 
 # Create Toolset
@@ -271,6 +271,15 @@ void FMyToolsetSpec::Define()
 
 ## Python Specifics
 
+For one-off scripts, use the [editor Python workflow](../unreal-mcp/references/python-agents.md). For a reusable tool, put the module in the plugin's `Content/Python/<package>/`. Use the installed `toolset_registry` signature.
+
+| Editor | Method decorators, outermost first |
+| --- | --- |
+| 5.8.4 | `@toolset_registry.tool_call` then `@staticmethod`. The decorator takes the function directly. |
+| 5.9.0 | `@toolset_registry.tool_call(mode=unreal.ToolAccessMode.READ)` then `@staticmethod` for a query. Choose `WRITE` for changes or `EXECUTE` for execution. Omitting the mode defaults to `EXECUTE`. Long-running tools may use `async def`. |
+
+Describe when to use the toolset in the class docstring. Explain arguments and results with Google-style `Args:` and `Returns:` sections. Parameter and return annotations define the schema. `list[T]`, `dict[str, V]` and `set[T]` map to arrays, maps and sets. Use `T | None` for an optional parameter. The examples below target 5.9.0.
+
 ### Structure
 
 - Decorate the class with `@unreal.uclass()` and inherit from `unreal.ToolsetDefinition`.
@@ -279,13 +288,17 @@ void FMyToolsetSpec::Define()
 - Private helpers are `@staticmethod` with a `_`-prefixed name, placed at the end of the class.
 - **Type annotations are mandatory on every parameter and return value.** Schema generation depends on them entirely.
 - **Use standard Python type annotations** (`list[str]`, `dict[str, str]`, etc.) rather than Unreal equivalents like `unreal.Array[str]`. The `@toolset_registry.tool_call` decorator handles the conversion automatically.
+
 ```python
+import unreal
+import toolset_registry
+
 @unreal.uclass()
 class MyToolset(unreal.ToolsetDefinition):
     """Manages MyThings in the current level. Covers the full lifecycle of these objects:
     querying by name, reading their state, and performing operations on them."""
 
-    @toolset_registry.tool_call
+    @toolset_registry.tool_call(mode=unreal.ToolAccessMode.READ)
     @staticmethod
     def find_things(name_pattern: str) -> list[MyThing]:
         """Returns all things whose name matches the given pattern.
@@ -298,7 +311,7 @@ class MyToolset(unreal.ToolsetDefinition):
         """
         ...
 
-    @toolset_registry.tool_call
+    @toolset_registry.tool_call(mode=unreal.ToolAccessMode.READ)
     @staticmethod
     def get_thing_info(thing: MyThing) -> MyThingInfo:
         """Returns detailed info about the given thing.
@@ -311,7 +324,7 @@ class MyToolset(unreal.ToolsetDefinition):
         """
         ...
 
-    @toolset_registry.tool_call
+    @toolset_registry.tool_call(mode=unreal.ToolAccessMode.WRITE)
     @staticmethod
     def do_the_thing(thing: MyThing) -> None:
         """Performs the primary operation on the given thing.
@@ -324,24 +337,52 @@ class MyToolset(unreal.ToolsetDefinition):
 
 ### Registration
 
-Registration is never automatic. Add the toolset class to the plugin's registration list and call `unreal.ToolsetRegistry.register_toolset_class` during initialization, typically in an `__init__.py` or `init_unreal.py` alongside other toolsets in the same plugin:
+Here is a complete read-only example for `Content/Python/my_tools/my_toolset.py`. On 5.8.4 replace only the line containing `mode=` with `@toolset_registry.tool_call`.
 
 ```python
-def register_toolsets():
-    unreal.ToolsetRegistry.register_toolset_class(MyToolset)
+import unreal
+import toolset_registry
 
-def unregister_toolsets():
-    unreal.ToolsetRegistry.unregister_toolset_class(MyToolset)
+@unreal.uclass()
+class BuildInfoTools(unreal.ToolsetDefinition):
+    """Identify the running editor build before choosing a version-specific workflow."""
+
+    @toolset_registry.tool_call(mode=unreal.ToolAccessMode.READ)
+    @staticmethod
+    def engine_build() -> str:
+        """Read the version of the engine hosting this tool.
+
+        Returns:
+            The engine build string.
+        """
+        return unreal.SystemLibrary.get_engine_version()
 ```
 
-Find the equivalent functions in the plugin you're working in and add your toolset there.
+Follow the plugin's existing registration list. For a new package, keep the registration object in `Content/Python/my_tools/__init__.py` so that the startup entry point can import it.
+
+```python
+from toolset_registry.registration import Registration
+from .my_toolset import BuildInfoTools
+
+_registration = Registration([BuildInfoTools])
+```
+
+In `Content/Python/init_unreal.py`, register the tools after their modules have loaded.
+
+```python
+from my_tools import _registration
+
+_registration.register()
+```
+
+After editing, reload the Python package using the project's supported procedure, then run `ModelContextProtocol.RefreshTools` in the editor console. Reconnect a stale client and inspect the advertised name, access mode and input/output schemas again. The refresh command alone cannot import changed Python code.
 
 ### Error Handling
 
 When a tool cannot complete its work, raise an exception directly:
 
 ```python
-@toolset_registry.tool_call
+@toolset_registry.tool_call(mode=unreal.ToolAccessMode.READ)
 @staticmethod
 def find_things(name_pattern: str) -> list[MyThing]:
     """Returns things whose name matches the given pattern."""
@@ -351,7 +392,7 @@ def find_things(name_pattern: str) -> list[MyThing]:
 
 ### Tests
 
-Every tool needs test coverage for both the success path and every error path. Write at least one test that confirms the tool does what it says, and a separate test for each condition that raises. Read existing tests in `Plugins/Experimental/Toolsets` for reference. Extend `ToolCallTestCase` and use `assertToolRaisesRuntimeError` to test error paths:
+Every tool needs test coverage for both the success path and every error path. Write at least one test that confirms the tool does what it says, and a separate test for each condition that raises. Read existing tests in `Plugins/Experimental/Toolsets` for reference. For live editor tests, `ToolCallTestCase` from `toolset_registry.tests.toolset_testcase` provides `assertToolRaisesRuntimeError`. The following example covers the earlier `MyToolset` design.
 
 ```python
 class MyToolsetTestCase(ToolCallTestCase):
@@ -373,11 +414,43 @@ class MyToolsetTestCase(ToolCallTestCase):
             MyToolset.find_things("")
 ```
 
-Before re-running tests after editing, reload the plugin's package. The editor won't pick up changes otherwise. Enable Remote Execution in **Edit → Project Settings → Plugins → Python → Enable Remote Execution**, then run:
+For a headless test of the build query, create an empty `my_tools/tests/__init__.py` and put the following in `my_tools/tests/test_build.py`.
 
-```bash
-python Engine/Plugins/Experimental/ToolsetRegistry/Content/Python/toolset_registry/tests/reload_remote.py your_plugin
+```python
+import unittest
+import unreal
+from my_tools.my_toolset import BuildInfoTools
+
+class ReadBuild(unittest.TestCase):
+    def test_build(self):
+        self.assertEqual(BuildInfoTools.engine_build(), unreal.SystemLibrary.get_engine_version())
 ```
+
+In a minimal 5.9.0 Python commandlet, `ToolCallTestCase` can log errors when its setup and teardown access `Interchange.FeatureFlags.Import.SyncToBrowser`. Use `unittest.TestCase` for this query. For error tests use `with toolset_registry.tool_raising_exceptions(), self.assertRaises(RuntimeError):` around the failing call. Check the process exit code and log as well as the assertion result.
+
+Register the suite from `init_unreal.py` after registering the tools, then confirm its path in Session Frontend before running the tests.
+
+**UE 5.9.0**
+
+```python
+from _unittest_runner.unittest_runner_bridge import register_test_runner
+
+register_test_runner("my_tools.tests", "MyProject.MyTools")
+```
+
+**UE 5.8.4** uses a different runner. Keep a reference as the bundled EditorToolset does.
+
+```python
+import unreal
+from my_tools import tests
+
+tests._test_runner = unreal.PythonTestRunner.create(
+    "MyProject.MyTools",
+    unreal.PythonTestRunnerSearchOptions(root_module=tests.__name__),
+)
+```
+
+Reload the package before rerunning tests against an open editor. A local reload does not require enabling Python Remote Execution.
 
 ## Testing Your Work
 
