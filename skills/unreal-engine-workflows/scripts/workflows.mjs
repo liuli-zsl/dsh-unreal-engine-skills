@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -75,6 +75,18 @@ export function catalogFor(series) {
   return rows
 }
 
+function installedEntry(engineDir, row) {
+  if (!engineDir) return row
+  const isFile = source => statSync(join(engineDir, source), { throwIfNoEntry: false })?.isFile()
+  if (isFile(row.source)) return row
+  // Widget animation moved into EditorToolset during UE 5.9.
+  if (row.id === 'WidgetAnimationSkill') {
+    const source = 'Plugins/Experimental/Toolsets/WidgetAnimationToolset/Content/Python/widget_animation_toolset/skills/widget_animation.py'
+    if (isFile(source)) return { ...row, provider: 'WidgetAnimationToolset', source }
+  }
+  return { ...row, missing: true }
+}
+
 function installedText(engineDir, row) {
   if (!['.py', '.md', '.cpp', '.h'].includes(extname(row.source))) {
     throw new Error('Read this asset in its editor using ListSkills and GetSkills with a returned key.')
@@ -96,11 +108,16 @@ export function lookup({ project, version, engine, show, source = false }) {
   const rows = catalogFor(series)
   if (show === undefined) {
     if (source) throw new Error('Select one catalogue ID with --show to read its installed text.')
-    return [`UE ${series} (${rows.length} workflows)`, ...rows.map(row => `${row.id}\t${row.provider}`)].join('\n')
+    const entries = rows.map(row => installedEntry(engineDir, row))
+    const found = entries.filter(row => !row.missing).length
+    const summary = engineDir ? ` | ${found}/${rows.length} source files found` : ''
+    return [`UE ${series} (${rows.length} workflows)${summary}`,
+      ...entries.map(row => `${row.id}\t${row.provider}${row.missing ? '\t[source missing]' : ''}`)].join('\n')
   }
-  const row = rows.find(candidate => candidate.id === show)
-  if (!row) throw new Error(`"${show}" is outside the UE ${series} catalogue. Re-identify the target before selecting another version.`)
-  const lines = [`UE ${series} | ${row.id} | ${row.provider}`, `Engine/${row.source}`, row.workflow]
+  const entry = rows.find(candidate => candidate.id === show)
+  if (!entry) throw new Error(`"${show}" is outside the UE ${series} catalogue. Re-identify the target before selecting another version.`)
+  const row = installedEntry(engineDir, entry)
+  const lines = [`UE ${series} | ${row.id} | ${row.provider}`, `Engine/${row.source}${row.missing ? ' [source missing]' : ''}`, row.workflow]
   if (source) lines.push(installedText(engineDir, row))
   return lines.join('\n')
 }

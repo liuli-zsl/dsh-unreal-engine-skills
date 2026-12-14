@@ -16,7 +16,7 @@ Adapted material:
   in `cordis.patch.yml` instead of a generated `.mcp.json`.
 
 The Harness packaging, Plugins-page form, browser bundle and endpoint synchronization are original to this project.
-The two catalogues in `skills/unreal-engine-workflows/references/` reproduce liuli-zsl's original desktop
+The two catalogues in `skills/unreal-engine-workflows/references/` build on liuli-zsl's original desktop
 guidance and source paths from the companion `codex-unreal-engine-skills` project at commit `fb0dbbe`.
 Users read Epic's engine text from their installation, Blueprint skill instructions from the editor registry
 and Canvas resources from the Canvas service. Epic's engine content is subject to the
@@ -56,3 +56,7 @@ sponsored by Epic Games, Inc. or DeepSeek.
 
 The MCP tools and toolsets that this bundle connects to are provided by the Unreal Editor's own
 `ModelContextProtocol` and `AllToolsets` plugins. They are not part of this package.
+
+## UE 5.9 catalog update (2026-12-14)
+
+The [5.9 catalog](skills/unreal-engine-workflows/references/ue5.9.csv) combines builds. CL 61469031 adds AnimGenOffline, Kimodo and Mutable to the coverage recorded for CL 60738873. Widget animation moved to EditorToolset. The reader also recognizes the older WidgetAnimationToolset path. The three Wasm guides were present in the earlier installation and absent in the later one. The two catalogs now cover 81 distinct topics across UE 5.9 installations, including the 21 shared with UE 5.8. Only original summaries and relative paths are bundled.

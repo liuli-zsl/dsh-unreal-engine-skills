@@ -3,7 +3,7 @@
 [English](README.md) | 中文
 
 用 DeepSeek Harness 连接 Unreal Editor，读取当前关卡，或通过编辑器工具集操作 Actor 和资产。
-插件当前版本为 **1.2.1**。同一份 Harness 安装支持 UE 5.8 和 5.9，包含从 Epic 的 Claude Code 插件移植的技能，以及按目标版本查询引擎工作流的入口。
+插件当前版本为 **1.2.2**。同一份 Harness 安装支持 UE 5.8 和 5.9，包含从 Epic 的 Claude Code 插件移植的技能，以及按目标版本查询引擎工作流的入口。
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [Epic 上游插件](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin)
 
 ## 安装
@@ -75,8 +75,10 @@ dsh plugin --profile web add github:liuli-zsl/dsh-unreal-engine-skills
 | 来源 | 适用版本 | 可用内容 |
 | --- | --- | --- |
 | Epic 官方 GitHub 的 Claude Code 插件 3.1.2（MIT），已适配 Harness | 5.8、5.9 | `unreal-mcp` 操作编辑器，`create-toolset` 辅助开发 C++ 或 Python 工具，`unreal-skill` 辅助编写编辑器 Agent Skill。[Epic 官方仓库](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) |
-| UE 引擎安装自带的工作流 | 两代共用 **21 项**，5.9 新增 **57 项**，合计 **78 项** | 共用项包括布料、Dataflow、蓝图及编辑器、Niagara 和 PCG。5.9 新增项包括构建与日志、Sequencer、UI、MetaSound、渲染、PCG Markdown 和 Wasm 等。两张随包清单逐项列出 ID、提供模块、相对 `Engine/` 的源码路径和原创桌面指引。[21 项共用清单](skills/unreal-engine-workflows/references/shared.csv) · [57 项新增清单](skills/unreal-engine-workflows/references/ue5.9.csv) |
-| Unreal Canvas 与 Unreal Assistant | 5.9 | Canvas 0.24.0 提供扩展编写技能 `unrealcanvas-extension-author`。画布技能库使用 `list_skills`、`get_skill` 和 `resolve_skills`。编辑器操作走 `unreal-mcp`，Unreal Assistant 使用当前编辑器注册表。这些入口与 78 项引擎工作流分别统计。[Canvas 与 Assistant 指引](skills/unreal-engine-workflows/references/canvas-assistant.md) |
+| UE 引擎安装自带的工作流 | 两代共用 **21 项**，5.9 新增 **60 项**，合计 **81 项** | 共用项包括布料、Dataflow、蓝图及编辑器、Niagara 和 PCG。5.9 新增项包括构建与日志、Sequencer、AnimGenOffline、Kimodo、Mutable、UI、MetaSound、渲染、PCG Markdown 和 Wasm 等。两张随包清单逐项列出 ID、提供模块、相对 `Engine/` 的源码路径和原创桌面指引。[21 项共用清单](skills/unreal-engine-workflows/references/shared.csv) · [60 项新增清单](skills/unreal-engine-workflows/references/ue5.9.csv) |
+| Unreal Canvas 与 Unreal Assistant | 5.9 | Canvas 1.1.0 提供扩展编写技能 `unrealcanvas-extension-author`。画布技能库使用 `list_skills`、`get_skill` 和 `resolve_skills`。编辑器操作走 `unreal-mcp`，Unreal Assistant 使用当前编辑器注册表。这些入口与 81 项引擎工作流分别统计。[Canvas 与 Assistant 指引](skills/unreal-engine-workflows/references/canvas-assistant.md) |
+
+按 UE 5.9 系列查询时，清单涵盖多个构建。用 `--engine` 指向具体安装即可查看找到的文件数和 `[source missing]` 标记。实测 UE 5.8.4（CL 58902052）找到 21/21 项，UE 5.9.0（CL 61469031）找到 78/81 项，缺少 3 份 Wasm 指南。控件动画优先从 `EditorToolset` 读取，旧版可回退到 `WidgetAnimationToolset`。工程实际启用了哪些技能，以 `ListSkills` 返回为准。
 
 **离线使用。** 告诉 Harness 目标 `.uproject`、引擎安装目录或明确的版本。查询入口会核对工程的数字版本关联、安装中的 `Engine/Build/Build.version` 和你指定的版本。版本未知或互相冲突时会停止。只给版本即可读随包指引，提供匹配安装后还可读取其中的 Python、Markdown 和 C++ 文本。Epic 引擎正文和资产保留在用户安装中。
 
@@ -92,7 +94,9 @@ dsh plugin --profile web add github:liuli-zsl/dsh-unreal-engine-skills
 
 ## 平台与验证边界
 
-Harness 运行时的技能工具已加载本包查询入口。DSH MCP 客户端分别在 UE 5.8.4（CL 58902052，临时空工程的编辑器命令行实例，4 个注册键）和 UE 5.9.0（CL 60738873，运行中的编辑器工程，87 个注册键）完成只读 `ListSkills` 和 `GetSkills`。两边都取得蓝图编辑完整正文，5.9 还取得日志排查和 PCG 图生成资产的正文。已逐项核对两套安装中的 21 和 78 条来源路径。全新 Harness profile 安装和桌面插件页点击流程仍待单独验收。[验证记录](Docs/CHANGELOG.md)
+在临时空工程中，Harness 0.2.2-rc.5 自带的 MCP 客户端成功读取 UE 5.8 的蓝图基础和 UE 5.9 的三项新增技能。UE 5.8 会将 `server/discover` 记为错误。客户端随后自动回退，实际读取成功，但命令行实例仍以 1 退出。[诊断方法](skills/unreal-mcp/references/operations.md#troubleshooting-matrix)
+
+**1.2.0 历史验证。** Harness 运行时的技能工具已加载本包查询入口。DSH MCP 客户端分别在 UE 5.8.4（CL 58902052，临时空工程的编辑器命令行实例，4 个注册键）和 UE 5.9.0（CL 60738873，运行中的编辑器工程，87 个注册键）完成只读 `ListSkills` 和 `GetSkills`。两边都取得蓝图编辑完整正文，5.9 还取得日志排查和 PCG 图生成资产的正文。已逐项核对两套安装中的 21 和 78 条来源路径。全新 Harness profile 安装和桌面插件页点击流程仍待单独验收。[验证记录](Docs/CHANGELOG.md)
 
 ## 仓库结构
 

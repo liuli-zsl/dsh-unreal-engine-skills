@@ -2,7 +2,7 @@
 
 适用于本仓库（DeepSeek Harness bundle）内的修改。先理解用户当前请求和本工作副本的实际状态；本文件提供导航与协作约定，不能代替当前源码、配置、用户 profile 或用户的明确要求。
 
-仅在用户点名 `$zsl-common-skills`，或当前任务确实需要仓库修改、文档维护、提交、发布等流程时，才查阅对应章节。普通聊天、只读问答和恢复对话本身无需加载技能。仓库必备文档为根目录的 `AGENTS.md`、`README.md` 和仓库级变更记录 `Docs/CHANGELOG.md`。中文首页 `README.zh.md` 与英文首页同步维护。
+实际提交前核对本仓库的版本、文档与提交约定。仓库必备文档为根目录的 `AGENTS.md`、`README.md` 和仓库级变更记录 `Docs/CHANGELOG.md`。中文首页 `README.zh.md` 与英文首页同步维护。
 
 ## 阅读顺序与边界
 
@@ -18,15 +18,17 @@
 
 ## README 写作约定
 
-修改任一首页需要写作约定时，查阅 `$zsl-common-skills` 的“写作和审阅 README”。首页面向首次用 DeepSeek Harness 连接 Unreal Editor 的用户。先写市场安装、启动目标编辑器的 MCP 服务、通过 Harness 读取当前关卡名的步骤与可观察结果，再给 GitHub 和本地开发安装入口。
+首页面向首次用 DeepSeek Harness 连接 Unreal Editor 的用户。先写市场安装、启动目标编辑器的 MCP 服务、通过 Harness 读取当前关卡名的步骤与可观察结果，再给 GitHub 和本地开发安装入口。
 
 按 `package.json`、`cordis.patch.yml` 与 `skills/unreal-mcp/references/setup.md` 核对宿主版本、安装入口和控制台命令。维护者与反馈渠道以 `package.json` 的 `author`、`bugs.url` 为准。提交前逐一打开变动的相对链接，对照两个语言版本的步骤、预期结果和验证范围。
 
 ## 本地任务计划
 
-需要将计划写成文件时，按任务名保存在 `Docs/Plan/`。恢复时先读对应计划，随进度更新已完成事项和下一步。该目录仅供本地使用，单独更新计划免升版、免写变更记录、免提交。提交、对外文档与发布附件均排除计划内容。从工作目录打包时显式排除 `Docs/Plan/`。
+以前的 `Docs/Plan/` 仍在忽略范围内，保留原有计划，打包时一并排除。
 
-用 `git check-ignore -v --no-index -- Docs/Plan/example.md` 核对忽略规则，用 `git ls-files -- Docs/Plan/` 确认索引为空。
+需要将计划写成文件时，按任务名保存在 `Tools/Docs/Plan/`。恢复时先读对应计划，随进度更新已完成事项和下一步。该目录仅供本地使用，单独更新计划免升版、免写变更记录、免提交。提交、对外文档与发布附件均排除计划内容。从工作目录打包时显式排除 `Tools/Docs/Plan/`。
+
+用 `git check-ignore -v --no-index -- Tools/Docs/Plan/example.md` 核对忽略规则，用 `git ls-files -- Tools/Docs/Plan/` 确认索引为空。
 
 ## 本地提交、版本与文档
 
@@ -52,6 +54,8 @@
 - bundle 以链接方式安装时，host 半依赖装在本仓库 `node_modules`（新增依赖要同步 `pnpm install` 与 `pnpm-lock.yaml`）；`dsh.client` 清单变化后，在运行中的实例上可给 `modules` 行加一个临时配置变化（如 `config: { rescan: 1 }`，再移除）强制 `clientModules` 服务重建重扫，免重启；host 半代码可经 hmr root 热替换。
 
 ## 验证与交付
+
+维护工作流时，分别以 `--version` 检查系列清单、以 `--engine` 检查具体安装。UE 5.9 的 81 项是多个构建的合集，文件缺失时保留其他构建已验证的条目。核对 `WidgetAnimationSkill` 的新旧路径、实际提供模块和 `[source missing]` 标记。现场可用性以目标工程返回的 `ListSkills` 和 `GetSkills` 为准。
 
 - 可先做限定范围的静态检查与在线探针，并明确它们不能代替用户界面与编辑器端的完整验证：分别执行 `node --check lib/index.js` 与 `node --check lib/client.js`；`pnpm test` 使用 Node 内置测试运行器，不触发编译；用 Node 导入模块并以 `Config["~standard"].validate(...)` 校验 schema 行为。`test/` 验证配置与模拟服务契约，真实 UI、持久化及编辑器调用另行验收；CI 定义在 `.github/workflows/check.yml`。
 - 在线实测手段（只读）：`cordis_inspect_query` 的 Config 检查器看行 schema；观察 profile 补丁文件是否被同步写入；探测 `/plugins/??dsh-unreal-engine-skills/client.js&rev=<文件元数据 sha1 前 12 位>` 是否 200；客户端 Slots 检查器看 `plugins.bundle.config` / `plugins.row.config` 的 occupant。写操作（改补丁、`plugin_manager` 启停、`configEditor.edit`）会改变运行状态，按当前用户授权范围执行。

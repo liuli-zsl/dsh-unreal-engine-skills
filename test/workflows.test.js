@@ -20,12 +20,12 @@ function tempInstallation(t, minor) {
   return { root, engine, buildFile }
 }
 
-test('5.8 selects all shared workflows and rejects each of the 57 additions', () => {
+test('5.8 selects all shared workflows and rejects each of the 60 additions', () => {
   const shared = catalogFor('5.8')
   const all = catalogFor('5.9')
   assert.equal(shared.length, 21)
-  assert.equal(all.length, 78)
-  assert.equal(new Set(all.map(row => row.id)).size, 78)
+  assert.equal(all.length, 81)
+  assert.equal(new Set(all.map(row => row.id)).size, 81)
   assert.deepEqual(all.slice(0, shared.length), shared)
   for (const row of all) {
     assert.ok(row.provider && row.source && row.workflow)
@@ -50,7 +50,7 @@ test('unknown, unsupported, missing and conflicting target evidence stop lookup'
   assert.deepEqual(resolveTarget({ engine }), resolveTarget({ engine: root }))
   assert.throws(() => lookup({ version: '5.8.4', engine }), /version conflict/)
   writeFileSync(project, '{"EngineAssociation":"5.9"}')
-  assert.match(lookup({ project }), /78 workflows/)
+  assert.match(lookup({ project }), /81 workflows/)
   assert.throws(() => lookup({ project, engine }), /version conflict/)
   assert.throws(() => lookup({ project, version: '5.8' }), /version conflict/)
   writeFileSync(buildFile, '{"MajorVersion":5,"MinorVersion":"9","PatchVersion":0}')
@@ -84,4 +84,27 @@ test('installed CLI runs from another working directory and emits no guidance on
   assert.equal(conflict.status, 1)
   assert.equal(conflict.stdout, '')
   assert.match(conflict.stderr, /version conflict/)
+})
+
+test('5.9 resolves the widget provider in this installation and flags missing platform files', t => {
+  const { engine } = tempInstallation(t, 9)
+  const show = 'WidgetAnimationSkill'
+  for (const [provider, packageName] of [['WidgetAnimationToolset', 'widget_animation_toolset'], ['EditorToolset', 'editor_toolset']]) {
+    const file = join(engine, 'Plugins/Experimental/Toolsets', provider, 'Content/Python', packageName, 'skills/widget_animation.py')
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, provider + ' guide')
+    const result = lookup({ engine, show, source: true })
+    assert.ok(result.includes('WidgetAnimationSkill | ' + provider + '\n'))
+    assert.ok(result.endsWith(provider + ' guide'))
+  }
+  const listing = lookup({ engine })
+  assert.ok(listing.includes('1/81 source files found'))
+  assert.ok(listing.includes('WidgetAnimationSkill\tEditorToolset'))
+  const wasm = '/Skills/Platforms/Wasm/web-deploy'
+  assert.ok(listing.includes(wasm + '\tWasm\t[source missing]'))
+  assert.match(lookup({ engine, show: wasm }), /source missing/)
+  assert.throws(() => lookup({ engine, show: wasm, source: true }), /Source missing/)
+  for (const id of ['MutableGraphEditingSkill', 'KimodoSkill', 'AnimGenOfflineSkill', wasm]) {
+    assert.ok(lookup({ version: '5.9', show: id }).includes(id))
+  }
 })

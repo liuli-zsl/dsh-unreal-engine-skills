@@ -3,7 +3,7 @@
 English | [中文](README.zh.md)
 
 Connect DeepSeek Harness to Unreal Editor to read the open level and work with actors, assets and editor toolsets.
-Version **1.2.1** uses one Harness installation for UE 5.8 and 5.9. It includes an unofficial port of Epic's Claude Code skills and a version-aware lookup for engine workflows.
+Version **1.2.2** uses one Harness installation for UE 5.8 and 5.9. It includes an unofficial port of Epic's Claude Code skills and a version-aware lookup for engine workflows.
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [Epic's original plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin)
 
 ## Install
@@ -85,8 +85,10 @@ Ask Harness **“Find the Blueprint editing workflow for this project.”** Harn
 | Source | UE version | What you can use |
 | --- | --- | --- |
 | Epic's official Claude Code plugin 3.1.2 (MIT), adapted for Harness | 5.8 and 5.9 | `unreal-mcp` operates the editor, `create-toolset` helps develop C++ or Python tools, and `unreal-skill` helps author editor Agent Skills. [Epic repository](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) |
-| Workflows in the UE engine installation | 5.8 and 5.9 share **21**. 5.9 adds **57**, for **78** total. | The shared set covers cloth, Dataflow, Blueprint/editor tasks, Niagara and PCG. Additions include build and log analysis, Sequencer, UI, MetaSound, rendering, PCG Markdown and Wasm. Both shipped catalogues list every ID, provider module, path relative to `Engine/` and original desktop guidance. [21 shared entries](skills/unreal-engine-workflows/references/shared.csv) · [57 additions](skills/unreal-engine-workflows/references/ue5.9.csv) |
-| Unreal Canvas and Unreal Assistant | 5.9 | Canvas 0.24.0 supplies `unrealcanvas-extension-author`. Query the canvas library with `list_skills`, `get_skill` and `resolve_skills`. Editor operations use `unreal-mcp`. Unreal Assistant uses that editor's registry. These integrations are counted separately from the 78 workflows. [Canvas and Assistant](skills/unreal-engine-workflows/references/canvas-assistant.md) |
+| Workflows in the UE engine installation | 5.8 and 5.9 share **21**. 5.9 adds **60**, for **81** total. | The shared set covers cloth, Dataflow, Blueprint/editor tasks, Niagara and PCG. Additions include build and log analysis, Sequencer, AnimGenOffline, Kimodo, Mutable, UI, MetaSound, rendering, PCG Markdown and Wasm. Both shipped catalogues list every ID, provider module, path relative to `Engine/` and original desktop guidance. [21 shared entries](skills/unreal-engine-workflows/references/shared.csv) · [60 additions](skills/unreal-engine-workflows/references/ue5.9.csv) |
+| Unreal Canvas and Unreal Assistant | 5.9 | Canvas 1.1.0 supplies `unrealcanvas-extension-author`. Query the canvas library with `list_skills`, `get_skill` and `resolve_skills`. Editor operations use `unreal-mcp`. Unreal Assistant uses that editor's registry. These integrations are counted separately from the 81 workflows. [Canvas and Assistant](skills/unreal-engine-workflows/references/canvas-assistant.md) |
+
+The UE 5.9 catalog spans multiple builds. Pass `--engine` to count files in a specific installation and flag absent entries with `[source missing]`. We found 21/21 files on UE 5.8.4 (CL 58902052) and 78/81 on UE 5.9.0 (CL 61469031), where the three Wasm guides were absent. Widget animation resolves to `EditorToolset` first and falls back to `WidgetAnimationToolset` on older builds. Use `ListSkills` to check what the project exposes.
 
 **Offline.** Give Harness the target `.uproject`, engine installation or explicit version. The lookup checks a numeric project association and the installation's `Engine/Build/Build.version` against any version you supply. Unknown versions and conflicting evidence stop selection. With just a version you can read the packaged guidance. With a matching installation you can also read the referenced Python, Markdown and C++ text. Epic's engine text and assets stay in that installation.
 
@@ -103,7 +105,9 @@ full threat model.
 
 ## Status and verification boundary
 
-The Harness runtime skill tool loaded the packaged lookup. The DSH MCP client then called `ListSkills` and `GetSkills` against UE 5.8.4 (CL 58902052, a minimal editor commandlet project, 4 registered keys) and UE 5.9.0 (CL 60738873, a running editor project, 87 keys). Both returned complete Blueprint guidance. The 5.9 editor also returned the log-triage and PCG graph-generation instructions. All 21 and 78 source paths were checked in their respective installations. Clean-profile installation and the desktop Plugins-page click-through remain unverified for this version. [Verification record](Docs/CHANGELOG.md)
+In isolated projects, the MCP client bundled with Harness 0.2.2-rc.5 read Blueprint Basics on UE 5.8 and all three new workflows on UE 5.9. UE 5.8 logs a `server/discover` error. The client falls back successfully, but the commandlet still exits with code 1. [Troubleshooting](skills/unreal-mcp/references/operations.md#troubleshooting-matrix)
+
+**Earlier checks (1.2.0).** The Harness runtime skill tool loaded the packaged lookup. The DSH MCP client then called `ListSkills` and `GetSkills` against UE 5.8.4 (CL 58902052, a minimal editor commandlet project, 4 registered keys) and UE 5.9.0 (CL 60738873, a running editor project, 87 keys). Both returned complete Blueprint guidance. The 5.9 editor also returned the log-triage and PCG graph-generation instructions. All 21 and 78 source paths were checked in their respective installations. Clean-profile installation and the desktop Plugins-page click-through were outside that check. [Verification record](Docs/CHANGELOG.md)
 
 ## Repository layout
 

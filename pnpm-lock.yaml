@@ -9,7 +9,7 @@ importers:
   .:
     dependencies:
       '@deepseek-ai/cordis':
-        specifier: ~4.0.4
+        specifier: ~4.0.4 || ~4.1.0
         version: 4.0.4
       '@deepseek-ai/schemastery':
         specifier: ~3.18.4

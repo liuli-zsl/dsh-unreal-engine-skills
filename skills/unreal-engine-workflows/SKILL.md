@@ -17,7 +17,9 @@ node scripts/workflows.mjs --project "/path/MyGame.uproject" --engine "/path/UE"
 node scripts/workflows.mjs --version 5.9 --show /Skills/Engine/unreal-log-triage
 ```
 
-Use `--show ID` for the provider, relative source path and original desktop guidance. The [shared catalogue](references/shared.csv) has 21 entries. UE 5.9 also loads the [57 additions](references/ue5.9.csv). If an ID falls outside the selected version, check the target before trying it elsewhere. `--source` reads Python, Markdown or C++ text from that installation. Some text only declares a provider or generates instructions at runtime. Read Blueprint assets and project-dependent instructions through the editor.
+Use `--show ID` for the provider, relative source path and original desktop guidance. The [shared catalogue](references/shared.csv) has 21 entries. UE 5.9 also loads the [60 additions](references/ue5.9.csv). If an ID falls outside the selected version, check the target before trying it elsewhere. `--source` reads Python, Markdown or C++ text from that installation. Some text only declares a provider or generates instructions at runtime. Read Blueprint assets and project-dependent instructions through the editor.
+
+With `--engine`, the list counts files found under the selected installation and marks absent sources with `[source missing]`. The UE 5.9 catalog covers 81 workflows across builds. Some installations omit the Wasm guides or the AnimGenOffline, Kimodo and Mutable plugins. For widget animation the reader prefers `EditorToolset` and falls back to `WidgetAnimationToolset` on older builds. Only `ListSkills` confirms what the running project exposes.
 
 ## In a running editor
 
